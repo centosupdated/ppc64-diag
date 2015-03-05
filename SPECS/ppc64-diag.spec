@@ -1,20 +1,22 @@
 Name:           ppc64-diag
-Version:        2.6.1
-Release:        4%{?dist}
+Version:        2.6.7
+Release:        6%{?dist}
 Summary:        PowerLinux Platform Diagnostics
 URL:            http://sourceforge.net/projects/linux-diag/files/ppc64-diag/
 Group:          System Environment/Base
 License:        EPL
-ExclusiveArch:  ppc ppc64
-BuildRequires:  libservicelog-devel, flex, perl, byacc, librtas-devel
-BuildRequires:  libvpd-devel, systemd-units
+ExclusiveArch:  ppc64 ppc64le
+BuildRequires:  libservicelog-devel, flex, perl, byacc, librtas-devel >= 1.3.9
+BuildRequires:  libvpd-devel, systemd, systemd-devel
 BuildRequires:  ncurses-devel
-Requires:       servicelog, lsvpd
+Requires(post): systemd
+Requires(preun): systemd
+Requires:       servicelog, lsvpd >= 1.7.1
 # PRRN RTAS event notification handler depends on below librtas
 # and powerpc-utils versions.
-Requires:	librtas >= 1.3.8
-Requires:	powerpc-utils >= 1.2.16
-Source0:        http://downloads.sourceforge.net/project/linux-diag/ppc64-diag/%{version}/%{name}-%{version}.tar.gz
+Requires:	librtas
+Requires:	powerpc-utils >= 1.2.19
+Source0:        http://downloads.sourceforge.net/project/linux-diag/ppc64-diag/v.%{version}/%{name}-%{version}.tar.gz
 Source1:        rtas_errd.service
 Patch0:         ppc64-diag-2.4.2-messagecatalog-location.patch
 Patch1:         ppc64-diag-2.4.2-chkconfig.patch
@@ -23,6 +25,16 @@ Patch3:         ppc64-diag-unusedvar.patch
 Patch4:         ppc64-diag-2.6.1-lpdscriptloc.patch
 Patch5:         ppc64-diag-2.6.1-verbose-build.patch
 Patch6:         ppc64-diag-2.6.1-mode.patch
+
+Patch7:         0001-opal-dump-parse-Add-printk-log-in-the-list-of-dump-s.patch
+Patch8:         0002-rtas_errd-LE-fixes-for-extract_platdump.patch
+Patch9:         0003-rtas_errd-Fix-PRRN-Event-handling-on-LE.patch
+
+# patch from https://bugzilla.novell.com/show_bug.cgi?id=882667
+# attachment https://bugzilla.novell.com/attachment.cgi?id=599147
+# resolving https://bugzilla.redhat.com/show_bug.cgi?id=1109371
+Patch10:        ppc64-diag-tmpraces.patch
+
 
 %description
 This package contains various diagnostic tools for PowerLinux.
@@ -47,24 +59,30 @@ administrators or connected service frameworks.
 %patch5 -p1 -b .verbose
 %patch6 -p1 -b .mode
 
+%patch7 -p1
+%patch8 -p1
+%patch9 -p1
+
+%patch10 -p1 -b .tmpraces
+
 %build
-CFLAGS="%{optflags}" CXXFLAGS="%{optflags}" make %{?_smp_mflags}
+CFLAGS="%{optflags} -fno-strict-aliasing" CXXFLAGS="%{optflags} -fno-strict-aliasing" make %{?_smp_mflags}
 
 %install
 make install DESTDIR=$RPM_BUILD_ROOT
 chmod 644 COPYRIGHT
 rm -f $RPM_BUILD_ROOT/usr/share/doc/packages/ppc64-diag/COPYRIGHT
-mkdir -p $RPM_BUILD_ROOT/%{_libexecdir}/%{name}
-mv -f $RPM_BUILD_ROOT%{_sysconfdir}/init.d/rtas_errd $RPM_BUILD_ROOT/%{_libexecdir}/%{name}/
 mkdir -p $RPM_BUILD_ROOT/%{_unitdir}
 install -m644 %{SOURCE1} $RPM_BUILD_ROOT/%{_unitdir}
 mkdir $RPM_BUILD_ROOT/%{_sysconfdir}/%{name}/ses_pages
+mkdir -p $RPM_BUILD_ROOT/%{_var}/log/dump
 ln -sfv %{_sbindir}/usysattn $RPM_BUILD_ROOT/%{_sbindir}/usysfault
 
 %files
 %doc COPYRIGHT
 %dir %{_sysconfdir}/%{name}
 %dir %{_sysconfdir}/%{name}/ses_pages
+%dir %{_var}/log/dump
 %{_mandir}/man8/*
 %config(noreplace) %attr(644,root,root) %{_sysconfdir}/%{name}/ppc64-diag.config
 %attr(744,root,root) %{_sysconfdir}/%{name}/prrn_hotplug
@@ -87,24 +105,32 @@ ln -sfv %{_sbindir}/usysattn $RPM_BUILD_ROOT/%{_sbindir}/usysfault
 %attr(644,root,root) %{_datadir}/%{name}/message_catalog/with_regex/*
 %attr(755,root,root) %{_sysconfdir}/rc.powerfail
 %attr(755,root,root) %{_libexecdir}/%{name}/rtas_errd
+%attr(755,root,root) %{_libexecdir}/%{name}/opal_errd
 %attr(644,root,root) %{_unitdir}/rtas_errd.service
+%attr(644,root,root) %{_unitdir}/opal_errd.service
 
 %post
 # Post-install script --------------------------------------------------
 %{_libexecdir}/%{name}/lp_diag_setup --register >/dev/null
 %{_libexecdir}/%{name}/ppc64_diag_setup --register >/dev/null
+systemctl daemon-reload >/dev/null 2>&1 || :
 if [ "$1" = "1" ]; then # first install
-    systemctl -q enable rtas_errd.service
-    systemctl start rtas_errd.service
+    systemctl -q enable opal_errd.service >/dev/null 2>&1 || :
+    systemctl -q enable rtas_errd.service >/dev/null 2>&1 || :
+    systemctl start opal_errd.service >/dev/null 2>&1 || :
+    systemctl start rtas_errd.service >/dev/null 2>&1 || :
 elif [ "$1" = "2" ]; then # upgrade
-    systemctl restart rtas_errd.service
+    systemctl try-restart opal_errd.service >/dev/null 2>&1 || :
+    systemctl try-restart rtas_errd.service >/dev/null 2>&1 || :
 fi
 
 %preun
 # Pre-uninstall script -------------------------------------------------
 if [ "$1" = "0" ]; then # last uninstall
-    systemctl stop rtas_errd.service
-    systemctl -q disable rtas_errd.service
+    systemctl stop opal_errd.service >/dev/null 2>&1 || :
+    systemctl stop rtas_errd.service >/dev/null 2>&1 || :
+    systemctl -q disable opal_errd.service >/dev/null 2>&1 || :
+    systemctl -q disable rtas_errd.service >/dev/null 2>&1 || :
     %{_libexecdir}/%{name}/ppc64_diag_setup --unregister >/dev/null
     %{_libexecdir}/%{name}/lp_diag_setup --unregister >/dev/null
 fi
@@ -112,11 +138,32 @@ fi
 %triggerin -- librtas
 # trigger on librtas upgrades ------------------------------------------
 if [ "$2" = "2" ]; then
-    systemctl restart rtas_errd.service
+    systemctl try-restart opal_errd.service >/dev/null 2>&1 || :
+    systemctl try-restart rtas_errd.service >/dev/null 2>&1 || :
 fi
 
 
 %changelog
+* Fri Jan 02 2015 Jakub Čajka <jcajka@redhat.com> - 2.6.7-6
+- Resolves: #1175808 - missing /var/log/dump directory
+
+* Thu Dec 04 2014 Jakub Čajka <jcajka@redhat.com> - 2.6.7-5
+- Resolves: #1170146 - ppc64-diag: rtas_errd is not started by default
+
+* Fri Nov 14 2014 Jakub Čajka <jcajka@redhat.com> - 2.6.7-4
+- Resolves: #1164148 - CVE-2014-4039 CVE-2014-4038 ppc64-diag: multiple temporary file races [rhel-7.1]
+
+* Mon Nov 10 2014 Jakub Čajka <jcajka@redhat.com> - 2.6.7-3
+- Related: #1160352 - use -fno-strict-aliasing during build
+
+* Mon Nov 10 2014 Jakub Čajka <jcajka@redhat.com> - 2.6.7-2
+- Resolves: #1160352 - ppc64-diag: please integrate additional LE fixes
+
+* Mon Aug 25 2014 Jakub Čajka <jcajka@redhat.com> - 2.6.7-1
+- Resolves: #1088493 - [7.1 FEAT] ppc64-diag package update - ppc64
+- Resolves: #1084062 - ppc64-diag: add support for hotplugging of qemu pci virtio devices
+- Resolves: #1124007 - ppc64-diag needs ppc64le added to ExclusiveArch
+
 * Mon Mar 03 2014 Dan Horák <dhorak@redhat.com> - 2.6.1-4
 - modernize spec a bit and switch to verbose build in Makefiles
 - use system-wide CFLAGS during build (#1070784)
