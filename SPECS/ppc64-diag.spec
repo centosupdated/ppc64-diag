@@ -1,6 +1,6 @@
 Name:           ppc64-diag
-Version:        2.6.7
-Release:        6%{?dist}
+Version:        2.6.9
+Release:        2%{?dist}
 Summary:        PowerLinux Platform Diagnostics
 URL:            http://sourceforge.net/projects/linux-diag/files/ppc64-diag/
 Group:          System Environment/Base
@@ -16,7 +16,7 @@ Requires:       servicelog, lsvpd >= 1.7.1
 # and powerpc-utils versions.
 Requires:	librtas
 Requires:	powerpc-utils >= 1.2.19
-Source0:        http://downloads.sourceforge.net/project/linux-diag/ppc64-diag/v.%{version}/%{name}-%{version}.tar.gz
+Source0:        http://downloads.sourceforge.net/project/linux-diag/ppc64-diag/v%{version}/%{name}-%{version}.tar.gz
 Source1:        rtas_errd.service
 Patch0:         ppc64-diag-2.4.2-messagecatalog-location.patch
 Patch1:         ppc64-diag-2.4.2-chkconfig.patch
@@ -24,11 +24,8 @@ Patch2:         ppc64-diag-2.4.3-scriptlocation.patch
 Patch3:         ppc64-diag-unusedvar.patch
 Patch4:         ppc64-diag-2.6.1-lpdscriptloc.patch
 Patch5:         ppc64-diag-2.6.1-verbose-build.patch
-Patch6:         ppc64-diag-2.6.1-mode.patch
-
-Patch7:         0001-opal-dump-parse-Add-printk-log-in-the-list-of-dump-s.patch
-Patch8:         0002-rtas_errd-LE-fixes-for-extract_platdump.patch
-Patch9:         0003-rtas_errd-Fix-PRRN-Event-handling-on-LE.patch
+# Resolves BZ#1257504
+Patch6:         0001-opal-elog-parse-Fix-scandir-filter-function.patch
 
 # patch from https://bugzilla.novell.com/show_bug.cgi?id=882667
 # attachment https://bugzilla.novell.com/attachment.cgi?id=599147
@@ -57,11 +54,7 @@ administrators or connected service frameworks.
 %patch3 -p1 -b .unusevar
 %patch4 -p1 -b .lpdscriptloc
 %patch5 -p1 -b .verbose
-%patch6 -p1 -b .mode
-
-%patch7 -p1
-%patch8 -p1
-%patch9 -p1
+%patch6 -p1 -b .opalelog
 
 %patch10 -p1 -b .tmpraces
 
@@ -144,6 +137,15 @@ fi
 
 
 %changelog
+* Thu Aug 27 2015 Jakub Čajka <jcajka@redhat.com> - 2.6.9-2
+- Resolves: #1257504 - opal-elog-parse -a does not display any results
+
+* Tue Jun 30 2015 Jakub Čajka <jcajka@redhat.com> - 2.6.9-1
+- Resolves: #1182027 - [7.2 FEAT] ppc64-diag package update - ppc64/ppc64le
+
+* Tue Jun 16 2015 Jakub Čajka <jcajka@redhat.com> - 2.6.8-1
+- Resolves: #1182027 - [7.2 FEAT] ppc64-diag package update - ppc64/ppc64le
+
 * Fri Jan 02 2015 Jakub Čajka <jcajka@redhat.com> - 2.6.7-6
 - Resolves: #1175808 - missing /var/log/dump directory
 

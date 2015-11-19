@@ -1,23 +1,23 @@
-diff -up ppc64-diag-2.6.7/diags/Makefile.verbose ppc64-diag-2.6.7/diags/Makefile
---- ppc64-diag-2.6.7/diags/Makefile.verbose	2014-08-16 07:35:55.000000000 +0200
-+++ ppc64-diag-2.6.7/diags/Makefile	2014-08-25 11:15:39.429018295 +0200
-@@ -18,11 +18,11 @@ all: $(PROGS)
+diff -up ppc64-diag-2.6.8/diags/Makefile.verbose ppc64-diag-2.6.8/diags/Makefile
+--- ppc64-diag-2.6.8/diags/Makefile.verbose	2015-06-15 10:46:55.280425977 +0200
++++ ppc64-diag-2.6.8/diags/Makefile	2015-06-15 10:51:32.187388770 +0200
+@@ -23,11 +23,11 @@ all: $(PROGS)
  
  diag_encl: $(DIAG_ENCL_OBJS)
  	@echo "LD $(WORK_DIR)/$@"
--	@$(CC) $(CFLAGS) -o $@ $^ $(DIAG_ENCL_LIBS)
-+	$(CC) $(CFLAGS) -o $@ $^ $(DIAG_ENCL_LIBS)
+-	@$(CC) $(CFLAGS) $(INCLUDE) $(COMMON_UTILS_OBJ) -o $@ $^ $(DIAG_ENCL_LIBS)
++	$(CC) $(CFLAGS) $(INCLUDE) $(COMMON_UTILS_OBJ) -o $@ $^ $(DIAG_ENCL_LIBS)
  
  encl_led: $(ENCL_LED_OBJS)
  	@echo "LD $(WORK_DIR)/$@"
--	@$(CC) $(CFLAGS) -o $@ $^
-+	$(CC) $(CFLAGS) -o $@ $^
+-	@$(CC) $(CFLAGS) $(INCLUDE) $(COMMON_UTILS_OBJ) -o $@ $^
++	$(CC) $(CFLAGS) $(INCLUDE) $(COMMON_UTILS_OBJ) -o $@ $^
  
  diag_encl.o: encl_util.h diag_encl.h
  
-diff -up ppc64-diag-2.6.7/lpd/test/Makefile.verbose ppc64-diag-2.6.7/lpd/test/Makefile
---- ppc64-diag-2.6.7/lpd/test/Makefile.verbose	2014-08-16 07:35:55.000000000 +0200
-+++ ppc64-diag-2.6.7/lpd/test/Makefile	2014-08-25 11:15:39.430018295 +0200
+diff -up ppc64-diag-2.6.8/lpd/test/Makefile.verbose ppc64-diag-2.6.8/lpd/test/Makefile
+--- ppc64-diag-2.6.8/lpd/test/Makefile.verbose	2015-05-11 05:18:51.000000000 +0200
++++ ppc64-diag-2.6.8/lpd/test/Makefile	2015-06-15 10:46:55.280425977 +0200
 @@ -2,7 +2,6 @@
  # Makefile for lp/test
  #
@@ -26,22 +26,21 @@ diff -up ppc64-diag-2.6.7/lpd/test/Makefile.verbose ppc64-diag-2.6.7/lpd/test/Ma
  include ../../rules.mk
  
  CMDS = ledtool sesdevices
-diff -up ppc64-diag-2.6.7/Makefile.verbose ppc64-diag-2.6.7/Makefile
---- ppc64-diag-2.6.7/Makefile.verbose	2014-08-25 11:15:39.430018295 +0200
-+++ ppc64-diag-2.6.7/Makefile	2014-08-25 11:21:52.806945380 +0200
-@@ -4,8 +4,6 @@
+diff -up ppc64-diag-2.6.8/Makefile.verbose ppc64-diag-2.6.8/Makefile
+--- ppc64-diag-2.6.8/Makefile.verbose	2015-06-15 10:46:55.280425977 +0200
++++ ppc64-diag-2.6.8/Makefile	2015-06-15 10:52:23.599563164 +0200
+@@ -4,7 +4,6 @@
  
  include rules.mk
  
 -.SILENT:
--
- SUBDIRS = rtas_errd diags scripts ela lpd opal_errd opal-dump-parse
+ BUILD_DIR=$(CURDIR)
  
- LICENSE = COPYRIGHT
-diff -up ppc64-diag-2.6.7/rtas_errd/Makefile.verbose ppc64-diag-2.6.7/rtas_errd/Makefile
---- ppc64-diag-2.6.7/rtas_errd/Makefile.verbose	2014-08-16 07:35:55.000000000 +0200
-+++ ppc64-diag-2.6.7/rtas_errd/Makefile	2014-08-25 11:15:39.430018295 +0200
-@@ -29,11 +29,11 @@ rtas_errd: $(RTAS_ERRD_OBJS)
+ SUBDIRS = common rtas_errd diags scripts ela lpd opal_errd opal-dump-parse
+diff -up ppc64-diag-2.6.8/rtas_errd/Makefile.verbose ppc64-diag-2.6.8/rtas_errd/Makefile
+--- ppc64-diag-2.6.8/rtas_errd/Makefile.verbose	2015-05-11 05:18:51.000000000 +0200
++++ ppc64-diag-2.6.8/rtas_errd/Makefile	2015-06-15 10:46:55.280425977 +0200
+@@ -31,11 +31,11 @@ rtas_errd: $(RTAS_ERRD_OBJS) $(COMMON_UT
  
  convert_dt_node_props: $(DT_NODE_OBJS)
  	@echo "LD $(WORK_DIR)/$@"
@@ -55,9 +54,9 @@ diff -up ppc64-diag-2.6.7/rtas_errd/Makefile.verbose ppc64-diag-2.6.7/rtas_errd/
  
  install: all
  	@$(call install_sbin,$(CMDS),$(DESTDIR))	
-diff -up ppc64-diag-2.6.7/rules.mk.verbose ppc64-diag-2.6.7/rules.mk
---- ppc64-diag-2.6.7/rules.mk.verbose	2014-08-16 07:35:55.000000000 +0200
-+++ ppc64-diag-2.6.7/rules.mk	2014-08-25 11:15:39.430018295 +0200
+diff -up ppc64-diag-2.6.8/rules.mk.verbose ppc64-diag-2.6.8/rules.mk
+--- ppc64-diag-2.6.8/rules.mk.verbose	2015-05-11 05:18:51.000000000 +0200
++++ ppc64-diag-2.6.8/rules.mk	2015-06-15 10:46:55.280425977 +0200
 @@ -208,7 +208,6 @@ CLEAN = @echo ""
  
  # Default target for building object files

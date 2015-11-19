@@ -1,0 +1,45 @@
+From edbee81cd236d8aed2ae895a9f4a22ffc1eb146b Mon Sep 17 00:00:00 2001
+From: Vasant Hegde <hegdevasant@linux.vnet.ibm.com>
+Date: Fri, 21 Aug 2015 15:49:52 +0530
+Subject: [PATCH] opal-elog-parse: Fix scandir filter function
+
+scandir() calls filter function with dirent structure. For some
+reason on LE machine file type variable contains UNKNOWN. In this
+case we try to stat on file... But our stat function is broken as
+we just pass the filename to stat instead of absolute path.
+
+This patch fixes stat issue by passing absolute path of log file.
+
+Signed-off-by: Vasant Hegde <hegdevasant@linux.vnet.ibm.com>
+CC: Samuel Mendoza-Jonas <sam@ozlabs.au.ibm.com>
+---
+ opal_errd/opal-elog-parse/opal-elog-parse.c | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/opal_errd/opal-elog-parse/opal-elog-parse.c b/opal_errd/opal-elog-parse/opal-elog-parse.c
+index 2c9cdb0..e9ce18f 100644
+--- a/opal_errd/opal-elog-parse/opal-elog-parse.c
++++ b/opal_errd/opal-elog-parse/opal-elog-parse.c
+@@ -69,12 +69,18 @@ void print_usage(char *command)
+ static int file_filter(const struct dirent *d)
+ {
+ 	struct stat sbuf;
++	char filename[PATH_MAX];
++
+ 	if (d->d_type == DT_DIR)
+ 		return 0;
+ 	if (d->d_type == DT_REG)
+ 		return 1;
+-	if (stat(d->d_name,&sbuf))
++
++	snprintf(filename, PATH_MAX, "%s/%s", opt_platform_dir, d->d_name);
++	if (stat(filename, &sbuf))
+ 		return 0;
++	if (S_ISREG(sbuf.st_mode))
++		return 1;
+ 	if (S_ISDIR(sbuf.st_mode))
+ 		return 0;
+ 	if (d->d_type == DT_UNKNOWN)
+-- 
+2.1.0
+
