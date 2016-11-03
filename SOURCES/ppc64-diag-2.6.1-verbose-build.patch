@@ -1,7 +1,20 @@
-diff -up ppc64-diag-2.6.8/diags/Makefile.verbose ppc64-diag-2.6.8/diags/Makefile
---- ppc64-diag-2.6.8/diags/Makefile.verbose	2015-06-15 10:46:55.280425977 +0200
-+++ ppc64-diag-2.6.8/diags/Makefile	2015-06-15 10:51:32.187388770 +0200
-@@ -23,11 +23,11 @@ all: $(PROGS)
+diff --git a/Makefile b/Makefile
+index 5e2aaf7..6875b75 100644
+--- a/Makefile
++++ b/Makefile
+@@ -4,7 +4,6 @@
+ 
+ include rules.mk
+ 
+-.SILENT:
+ BUILD_DIR=$(CURDIR)
+ 
+ SUBDIRS = common rtas_errd diags scripts ela lpd opal_errd opal-dump-parse
+diff --git a/diags/Makefile b/diags/Makefile
+index 5c20a84..b371f65 100644
+--- a/diags/Makefile
++++ b/diags/Makefile
+@@ -24,11 +24,11 @@ all: $(PROGS)
  
  diag_encl: $(DIAG_ENCL_OBJS)
  	@echo "LD $(WORK_DIR)/$@"
@@ -15,32 +28,11 @@ diff -up ppc64-diag-2.6.8/diags/Makefile.verbose ppc64-diag-2.6.8/diags/Makefile
  
  diag_encl.o: encl_util.h diag_encl.h
  
-diff -up ppc64-diag-2.6.8/lpd/test/Makefile.verbose ppc64-diag-2.6.8/lpd/test/Makefile
---- ppc64-diag-2.6.8/lpd/test/Makefile.verbose	2015-05-11 05:18:51.000000000 +0200
-+++ ppc64-diag-2.6.8/lpd/test/Makefile	2015-06-15 10:46:55.280425977 +0200
-@@ -2,7 +2,6 @@
- # Makefile for lp/test
- #
- 
--.SILENT:
- include ../../rules.mk
- 
- CMDS = ledtool sesdevices
-diff -up ppc64-diag-2.6.8/Makefile.verbose ppc64-diag-2.6.8/Makefile
---- ppc64-diag-2.6.8/Makefile.verbose	2015-06-15 10:46:55.280425977 +0200
-+++ ppc64-diag-2.6.8/Makefile	2015-06-15 10:52:23.599563164 +0200
-@@ -4,7 +4,6 @@
- 
- include rules.mk
- 
--.SILENT:
- BUILD_DIR=$(CURDIR)
- 
- SUBDIRS = common rtas_errd diags scripts ela lpd opal_errd opal-dump-parse
-diff -up ppc64-diag-2.6.8/rtas_errd/Makefile.verbose ppc64-diag-2.6.8/rtas_errd/Makefile
---- ppc64-diag-2.6.8/rtas_errd/Makefile.verbose	2015-05-11 05:18:51.000000000 +0200
-+++ ppc64-diag-2.6.8/rtas_errd/Makefile	2015-06-15 10:46:55.280425977 +0200
-@@ -31,11 +31,11 @@ rtas_errd: $(RTAS_ERRD_OBJS) $(COMMON_UT
+diff --git a/rtas_errd/Makefile b/rtas_errd/Makefile
+index 9985936..0b65230 100644
+--- a/rtas_errd/Makefile
++++ b/rtas_errd/Makefile
+@@ -31,11 +31,11 @@ rtas_errd: $(RTAS_ERRD_OBJS) $(COMMON_UTILS_OBJ)
  
  convert_dt_node_props: $(DT_NODE_OBJS)
  	@echo "LD $(WORK_DIR)/$@"
@@ -54,10 +46,11 @@ diff -up ppc64-diag-2.6.8/rtas_errd/Makefile.verbose ppc64-diag-2.6.8/rtas_errd/
  
  install: all
  	@$(call install_sbin,$(CMDS),$(DESTDIR))	
-diff -up ppc64-diag-2.6.8/rules.mk.verbose ppc64-diag-2.6.8/rules.mk
---- ppc64-diag-2.6.8/rules.mk.verbose	2015-05-11 05:18:51.000000000 +0200
-+++ ppc64-diag-2.6.8/rules.mk	2015-06-15 10:46:55.280425977 +0200
-@@ -208,7 +208,6 @@ CLEAN = @echo ""
+diff --git a/rules.mk b/rules.mk
+index f3c8334..a3c05dd 100644
+--- a/rules.mk
++++ b/rules.mk
+@@ -211,7 +211,6 @@ CLEAN = @echo ""
  
  # Default target for building object files
  %.o: %.c

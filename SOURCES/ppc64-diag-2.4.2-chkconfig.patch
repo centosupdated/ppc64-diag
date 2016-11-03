@@ -1,7 +1,8 @@
-diff -up ppc64-diag-2.4.2/scripts/rtas_errd.chkconfig ppc64-diag-2.4.2/scripts/rtas_errd
---- ppc64-diag-2.4.2/scripts/rtas_errd.chkconfig	2009-05-21 17:33:06.000000000 -0400
-+++ ppc64-diag-2.4.2/scripts/rtas_errd	2011-09-05 06:38:28.393342923 -0400
-@@ -17,11 +17,14 @@
+diff --git a/scripts/rtas_errd b/scripts/rtas_errd
+index d5d40fe..dff1445 100755
+--- a/scripts/rtas_errd
++++ b/scripts/rtas_errd
+@@ -30,11 +30,14 @@
  # 8 - 199 reserved
  # 
  

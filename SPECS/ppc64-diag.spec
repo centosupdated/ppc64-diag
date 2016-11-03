@@ -1,12 +1,12 @@
 Name:           ppc64-diag
-Version:        2.6.9
+Version:        2.7.1
 Release:        2%{?dist}
 Summary:        PowerLinux Platform Diagnostics
 URL:            http://sourceforge.net/projects/linux-diag/files/ppc64-diag/
 Group:          System Environment/Base
-License:        EPL
+License:        GPLv2
 ExclusiveArch:  ppc64 ppc64le
-BuildRequires:  libservicelog-devel, flex, perl, byacc, librtas-devel >= 1.3.9
+BuildRequires:  libservicelog-devel, flex, perl, byacc, librtas-devel >= 1.4.0
 BuildRequires:  libvpd-devel, systemd, systemd-devel
 BuildRequires:  ncurses-devel
 Requires(post): systemd
@@ -15,7 +15,7 @@ Requires:       servicelog, lsvpd >= 1.7.1
 # PRRN RTAS event notification handler depends on below librtas
 # and powerpc-utils versions.
 Requires:	librtas
-Requires:	powerpc-utils >= 1.2.19
+Requires:	powerpc-utils >= 1.3.0
 Source0:        http://downloads.sourceforge.net/project/linux-diag/ppc64-diag/v%{version}/%{name}-%{version}.tar.gz
 Source1:        rtas_errd.service
 Patch0:         ppc64-diag-2.4.2-messagecatalog-location.patch
@@ -24,8 +24,10 @@ Patch2:         ppc64-diag-2.4.3-scriptlocation.patch
 Patch3:         ppc64-diag-unusedvar.patch
 Patch4:         ppc64-diag-2.6.1-lpdscriptloc.patch
 Patch5:         ppc64-diag-2.6.1-verbose-build.patch
-# Resolves BZ#1257504
-Patch6:         0001-opal-elog-parse-Fix-scandir-filter-function.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1343992
+Patch6:         ppc64-diag-2.7.1-opal_errd-missing-return.patch
+Patch7:         ppc64-diag-2.7.1-opal_errd-opal_errd-misleading-message.patch
+Patch8:         ppc64-diag-2.7.1-opal_errd-opal_errd-remove-fork.patch
 
 # patch from https://bugzilla.novell.com/show_bug.cgi?id=882667
 # attachment https://bugzilla.novell.com/attachment.cgi?id=599147
@@ -54,7 +56,9 @@ administrators or connected service frameworks.
 %patch3 -p1 -b .unusevar
 %patch4 -p1 -b .lpdscriptloc
 %patch5 -p1 -b .verbose
-%patch6 -p1 -b .opalelog
+%patch6 -p1 -b .return
+%patch7 -p1 -b .message
+%patch8 -p1 -b .fork
 
 %patch10 -p1 -b .tmpraces
 
@@ -63,8 +67,8 @@ CFLAGS="%{optflags} -fno-strict-aliasing" CXXFLAGS="%{optflags} -fno-strict-alia
 
 %install
 make install DESTDIR=$RPM_BUILD_ROOT
-chmod 644 COPYRIGHT
-rm -f $RPM_BUILD_ROOT/usr/share/doc/packages/ppc64-diag/COPYRIGHT
+chmod 644 COPYING
+rm -f $RPM_BUILD_ROOT/usr/share/doc/packages/ppc64-diag/COPYING
 mkdir -p $RPM_BUILD_ROOT/%{_unitdir}
 install -m644 %{SOURCE1} $RPM_BUILD_ROOT/%{_unitdir}
 mkdir $RPM_BUILD_ROOT/%{_sysconfdir}/%{name}/ses_pages
@@ -72,7 +76,7 @@ mkdir -p $RPM_BUILD_ROOT/%{_var}/log/dump
 ln -sfv %{_sbindir}/usysattn $RPM_BUILD_ROOT/%{_sbindir}/usysfault
 
 %files
-%doc COPYRIGHT
+%doc COPYING
 %dir %{_sysconfdir}/%{name}
 %dir %{_sysconfdir}/%{name}/ses_pages
 %dir %{_var}/log/dump
@@ -137,6 +141,14 @@ fi
 
 
 %changelog
+* Thu Jun 09 2016 Rafael Fonseca <rdossant@redhat.com> - 2.7.1-2
+- Resolves: #1343992 - opal_errd service fails to start
+
+* Wed May 18 2016 Rafael Fonseca <rdossant@redhat.com> - 2.7.1-1
+- Rebase to 2.7.1
+- Resolves: #1274398 - [7.3 FEAT] ppc64-diag package update - ppc64/ppc64le
+- Resolves: #1302730 - [LEGAL] License change from EPL to the GNU GPL license
+
 * Thu Aug 27 2015 Jakub Čajka <jcajka@redhat.com> - 2.6.9-2
 - Resolves: #1257504 - opal-elog-parse -a does not display any results
 

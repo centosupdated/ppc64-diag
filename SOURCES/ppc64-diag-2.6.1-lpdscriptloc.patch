@@ -15,7 +15,7 @@ index d028d09..9cb1ae5 100644
  
  clean:
 diff --git a/lpd/scripts/lp_diag_notify b/lpd/scripts/lp_diag_notify
-index 9cb9b04..fb67138 100755
+index 52dc242..f500299 100755
 --- a/lpd/scripts/lp_diag_notify
 +++ b/lpd/scripts/lp_diag_notify
 @@ -1,4 +1,4 @@
@@ -25,7 +25,7 @@ index 9cb9b04..fb67138 100755
  #
  # This script is to be registered with servicelog as a notification tool.
 diff --git a/lpd/scripts/lp_diag_setup b/lpd/scripts/lp_diag_setup
-index 7d7cc94..acbe05a 100755
+index 8dabb75..4b4d0a2 100755
 --- a/lpd/scripts/lp_diag_setup
 +++ b/lpd/scripts/lp_diag_setup
 @@ -1,4 +1,4 @@
@@ -34,7 +34,7 @@ index 7d7cc94..acbe05a 100755
  # @file		lp_diag_setup
  # @brief	Register/unregister Light Path notification tools
  #		with servicelog
-@@ -78,10 +78,10 @@ sub unregister {
+@@ -91,10 +91,10 @@ sub unregister {
  }
  
  @notification_tools = (

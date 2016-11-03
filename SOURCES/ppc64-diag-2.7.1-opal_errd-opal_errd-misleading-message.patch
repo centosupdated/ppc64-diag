@@ -1,0 +1,36 @@
+From 3bea0810c93ce02c058819a0dd1d2e707ead2baf Mon Sep 17 00:00:00 2001
+From: Mukesh Ojha <mukesh02@linux.vnet.ibm.com>
+Date: Tue, 31 May 2016 14:47:39 +0530
+Subject: [PATCH 2/4] scripts: Correct the misleading message of opal_errd not
+ supported on PowerNV platform
+
+PowerNV includes both IBM FSP based and BMC machines. Currently, BMC based
+machines don't support error logging mechanism to host. The message was indeed
+a misleading one, this patch modifies it to the current platform on which
+opal_errd is running.
+
+Signed-off-by: Mukesh Ojha <mukesh02@linux.vnet.ibm.com>
+Signed-off-by: Vasant Hegde <hegdevasant@linux.vnet.ibm.com>
+---
+ scripts/opal_errd | 4 +---
+ 1 file changed, 1 insertion(+), 3 deletions(-)
+
+diff --git a/scripts/opal_errd b/scripts/opal_errd
+index 578a694..3396ff4 100755
+--- a/scripts/opal_errd
++++ b/scripts/opal_errd
+@@ -48,10 +48,8 @@
+ OE_BIN=/usr/sbin/opal_errd
+ test -x $OE_BIN || exit 5
+ 
+-# This daemon runs only on PowerNV platform
+-platform=`cat /proc/cpuinfo | grep platform | awk '{print $3}'`
+ if [ ! -e "/sys/firmware/opal/elog" ]; then
+-	echo "opal_errd daemon is not supported on the $platform platform"
++	echo "opal_errd daemon is not supported on this platform"
+ 	exit 0
+ fi
+ 
+-- 
+2.7.4
+

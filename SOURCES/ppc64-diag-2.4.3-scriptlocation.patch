@@ -1,6 +1,7 @@
-diff -up ppc64-diag-2.6.7/scripts/Makefile.script_loc ppc64-diag-2.6.7/scripts/Makefile
---- ppc64-diag-2.6.7/scripts/Makefile.script_loc	2014-08-25 11:10:34.368011105 +0200
-+++ ppc64-diag-2.6.7/scripts/Makefile	2014-08-25 11:11:38.612012619 +0200
+diff --git a/scripts/Makefile b/scripts/Makefile
+index 1ab0d2c..9a3acf5 100644
+--- a/scripts/Makefile
++++ b/scripts/Makefile
 @@ -13,13 +13,13 @@ CFG_FILES = ppc64-diag.config
  all: $(SCRIPTS) $(INIT_FILES) $(CFG_FILES)
  
@@ -17,34 +18,36 @@ diff -up ppc64-diag-2.6.7/scripts/Makefile.script_loc ppc64-diag-2.6.7/scripts/M
  	@$(call uninstall_files,$(INIT_FILES),$(DESTDIR)/$(LIBEXEC_DIR))
  	@$(call uninstall_files,$(SERVICE_SCRIPT),755,$(DESTDIR)/$(SYSTEMD_DIR))
  	@$(call uninstall_files,$(CFG_FILES),$(DESTDIR)/etc/ppc64-diag)
-diff -up ppc64-diag-2.6.7/scripts/ppc64_diag_mkrsrc.script_loc ppc64-diag-2.6.7/scripts/ppc64_diag_mkrsrc
---- ppc64-diag-2.6.7/scripts/ppc64_diag_mkrsrc.script_loc	2014-08-16 07:35:55.000000000 +0200
-+++ ppc64-diag-2.6.7/scripts/ppc64_diag_mkrsrc	2014-08-25 11:13:07.505014714 +0200
+diff --git a/scripts/ppc64_diag_mkrsrc b/scripts/ppc64_diag_mkrsrc
+index bf3c5f5..6023a71 100755
+--- a/scripts/ppc64_diag_mkrsrc
++++ b/scripts/ppc64_diag_mkrsrc
 @@ -1,4 +1,4 @@
 -#! /usr/bin/perl -I /etc/ppc64-diag
 +#! /usr/bin/perl -I /usr/libexec/ppc64-diag
  #
  # This script is to be registered with servicelog as a notification tool.  It
  # is responsible for creating a new IBM.ServiceEvent RMC resource when a
-@@ -14,7 +14,7 @@
- # Copyright (C) 2005, 2007 IBM Corporation
- #
+@@ -27,7 +27,7 @@
+ # along with this program; if not, write to the Free Software
+ # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
  
 -require "/etc/ppc64-diag/servevent_parse.pl";
 +require "/usr/libexec/ppc64-diag/servevent_parse.pl";
  
  # Check to make sure that devices.chrp.base.ServiceRM is installed
  $rc = system("which rpm >/dev/null 2>&1");
-diff -up ppc64-diag-2.6.7/scripts/ppc64_diag_notify.script_loc ppc64-diag-2.6.7/scripts/ppc64_diag_notify
---- ppc64-diag-2.6.7/scripts/ppc64_diag_notify.script_loc	2014-08-16 07:35:55.000000000 +0200
-+++ ppc64-diag-2.6.7/scripts/ppc64_diag_notify	2014-08-25 11:10:34.368011105 +0200
+diff --git a/scripts/ppc64_diag_notify b/scripts/ppc64_diag_notify
+index 9f198d9..87fc384 100755
+--- a/scripts/ppc64_diag_notify
++++ b/scripts/ppc64_diag_notify
 @@ -1,4 +1,4 @@
 -#! /usr/bin/perl -I /etc/ppc64-diag
 +#! /usr/bin/perl -I /usr/libexec/ppc64-diag
  #
  # This script is to be registered with servicelog as a notification tool.  It
  # is responsible for sending out e-mail notifications of new ppc64 platform
-@@ -9,7 +9,7 @@
+@@ -22,7 +22,7 @@
   
  use Getopt::Long;
  
@@ -53,28 +56,30 @@ diff -up ppc64-diag-2.6.7/scripts/ppc64_diag_notify.script_loc ppc64-diag-2.6.7/
  
  sub usage {
  	print "$0 [OPTIONS]\n";
-diff -up ppc64-diag-2.6.7/scripts/ppc64_diag_servagent.script_loc ppc64-diag-2.6.7/scripts/ppc64_diag_servagent
---- ppc64-diag-2.6.7/scripts/ppc64_diag_servagent.script_loc	2014-08-16 07:35:55.000000000 +0200
-+++ ppc64-diag-2.6.7/scripts/ppc64_diag_servagent	2014-08-25 11:10:34.369011105 +0200
+diff --git a/scripts/ppc64_diag_servagent b/scripts/ppc64_diag_servagent
+index 4f45983..9966302 100755
+--- a/scripts/ppc64_diag_servagent
++++ b/scripts/ppc64_diag_servagent
 @@ -1,4 +1,4 @@
 -#! /usr/bin/perl -I /etc/ppc64-diag
 +#! /usr/bin/perl -I /usr/libexec/ppc64-diag
  #
  # This script is to be registered with servicelog as a notification tool.  It
  # is responsible for invoking Electronic Service Agent in response to a
-@@ -12,7 +12,7 @@
- # Copyright (C) 2007 IBM Corporation
- #
+@@ -25,7 +25,7 @@
+ # along with this program; if not, write to the Free Software
+ # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
   
 -require "/etc/ppc64-diag/servevent_parse.pl";
 +require "/usr/libexec/ppc64-diag/servevent_parse.pl";
  
  if (!-e "/usr/svcagent/bin/callsa2") {
  	# eSA is not installed; exit quietly
-diff -up ppc64-diag-2.6.7/scripts/ppc64_diag_setup.script_loc ppc64-diag-2.6.7/scripts/ppc64_diag_setup
---- ppc64-diag-2.6.7/scripts/ppc64_diag_setup.script_loc	2014-08-16 07:35:55.000000000 +0200
-+++ ppc64-diag-2.6.7/scripts/ppc64_diag_setup	2014-08-25 11:10:34.369011105 +0200
-@@ -76,15 +76,15 @@ sub unregister {
+diff --git a/scripts/ppc64_diag_setup b/scripts/ppc64_diag_setup
+index 283c357..2c80c5c 100755
+--- a/scripts/ppc64_diag_setup
++++ b/scripts/ppc64_diag_setup
+@@ -89,15 +89,15 @@ sub unregister {
  
  @notification_tools = (
  
@@ -93,10 +98,11 @@ diff -up ppc64-diag-2.6.7/scripts/ppc64_diag_setup.script_loc ppc64-diag-2.6.7/s
       "--match=\'refcode=\"#MIGRATE\" and serviceable=0\' ".
       "--type=EVENT --method=pairs_stdin"],
  );
-diff -up ppc64-diag-2.6.7/scripts/rtas_errd.script_loc ppc64-diag-2.6.7/scripts/rtas_errd
---- ppc64-diag-2.6.7/scripts/rtas_errd.script_loc	2014-08-25 11:10:34.369011105 +0200
-+++ ppc64-diag-2.6.7/scripts/rtas_errd	2014-08-25 11:14:20.074016425 +0200
-@@ -56,7 +56,7 @@ case "$1" in
+diff --git a/scripts/rtas_errd b/scripts/rtas_errd
+index dff1445..ef0b129 100755
+--- a/scripts/rtas_errd
++++ b/scripts/rtas_errd
+@@ -69,7 +69,7 @@ case "$1" in
  		echo "registering ppc64-diag with system"
  		rm -f /var/cache/ppc64-diag.registered
  		mkdir -v /var/cache/ppc64-diag.registered

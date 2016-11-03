@@ -1,7 +1,20 @@
-diff -ur ppc64-diag-2.6.1_orig/lpd/test/lpd_ela_test.sh ppc64-diag-2.6.1/lpd/test/lpd_ela_test.sh
---- ppc64-diag-2.6.1_orig/lpd/test/lpd_ela_test.sh	2014-07-18 13:33:08.351629000 +0200
-+++ ppc64-diag-2.6.1/lpd/test/lpd_ela_test.sh	2014-07-18 13:33:15.323767000 +0200
-@@ -22,7 +22,7 @@
+diff --git a/lpd/test/Makefile b/lpd/test/Makefile
+index c855426..05f7ac1 100644
+--- a/lpd/test/Makefile
++++ b/lpd/test/Makefile
+@@ -2,7 +2,6 @@
+ # Makefile for lp/test
+ #
+ 
+-.SILENT:
+ include ../../rules.mk
+ 
+ CMDS = ledtool sesdevices
+diff --git a/lpd/test/lpd_ela_test.sh b/lpd/test/lpd_ela_test.sh
+index 0e0ebea..8f0c751 100755
+--- a/lpd/test/lpd_ela_test.sh
++++ b/lpd/test/lpd_ela_test.sh
+@@ -22,7 +22,7 @@ EXECUTION_LOG="$LOG_DIR/$SCRIPT_NAME.log"
  ERROR_LOG="$LOG_DIR/$SCRIPT_NAME.err"
  
  TMP_DIR="/var/tmp/ras"
@@ -10,10 +23,11 @@ diff -ur ppc64-diag-2.6.1_orig/lpd/test/lpd_ela_test.sh ppc64-diag-2.6.1/lpd/tes
  MESSAGE_FILE="$TMP_DIR/messages"
  TMP_FILE="$TMP_DIR/$SCRIPT_NAME.tmp"
  
-diff -ur ppc64-diag-2.6.1_orig/scripts/ppc64_diag_mkrsrc ppc64-diag-2.6.1/scripts/ppc64_diag_mkrsrc
---- ppc64-diag-2.6.1_orig/scripts/ppc64_diag_mkrsrc	2014-07-18 13:33:08.189631000 +0200
-+++ ppc64-diag-2.6.1/scripts/ppc64_diag_mkrsrc	2014-07-18 13:33:15.384788000 +0200
-@@ -123,7 +123,7 @@
+diff --git a/scripts/ppc64_diag_mkrsrc b/scripts/ppc64_diag_mkrsrc
+index 6023a71..4df8b72 100755
+--- a/scripts/ppc64_diag_mkrsrc
++++ b/scripts/ppc64_diag_mkrsrc
+@@ -149,7 +149,7 @@ if (-e "/proc/device-tree/ibm,converged-loc-codes") {
  }
  
  # Retrieve Extended Error Data (EED)
@@ -22,3 +36,4 @@ diff -ur ppc64-diag-2.6.1_orig/scripts/ppc64_diag_mkrsrc ppc64-diag-2.6.1/script
  $general_eed_file = "/tmp/diagSEsnap/snapH.tar.gz";
  system("/usr/sbin/snap -o $general_eed_file 2>/dev/null 1>&2");
  $cstop_eed_file = "";
+
