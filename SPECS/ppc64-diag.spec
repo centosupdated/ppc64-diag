@@ -1,6 +1,6 @@
 Name:           ppc64-diag
-Version:        2.7.1
-Release:        2%{?dist}
+Version:        2.7.3
+Release:        3%{?dist}
 Summary:        PowerLinux Platform Diagnostics
 URL:            http://sourceforge.net/projects/linux-diag/files/ppc64-diag/
 Group:          System Environment/Base
@@ -14,20 +14,18 @@ Requires(preun): systemd
 Requires:       servicelog, lsvpd >= 1.7.1
 # PRRN RTAS event notification handler depends on below librtas
 # and powerpc-utils versions.
-Requires:	librtas
-Requires:	powerpc-utils >= 1.3.0
+Requires:       librtas
+Requires:       powerpc-utils >= 1.3.2
 Source0:        http://downloads.sourceforge.net/project/linux-diag/ppc64-diag/v%{version}/%{name}-%{version}.tar.gz
 Source1:        rtas_errd.service
 Patch0:         ppc64-diag-2.4.2-messagecatalog-location.patch
 Patch1:         ppc64-diag-2.4.2-chkconfig.patch
 Patch2:         ppc64-diag-2.4.3-scriptlocation.patch
-Patch3:         ppc64-diag-unusedvar.patch
 Patch4:         ppc64-diag-2.6.1-lpdscriptloc.patch
 Patch5:         ppc64-diag-2.6.1-verbose-build.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1343992
-Patch6:         ppc64-diag-2.7.1-opal_errd-missing-return.patch
-Patch7:         ppc64-diag-2.7.1-opal_errd-opal_errd-misleading-message.patch
-Patch8:         ppc64-diag-2.7.1-opal_errd-opal_errd-remove-fork.patch
+# upstream fix https://sourceforge.net/p/linux-diag/ppc64-diag/ci/73a33e119da99b57a26686d646ec4bb0b175fc74/
+# for bz#1452130
+Patch6:         ppc64-diag-2.7.3-bz1452130-display-help-and-version-information.patch
 
 # patch from https://bugzilla.novell.com/show_bug.cgi?id=882667
 # attachment https://bugzilla.novell.com/attachment.cgi?id=599147
@@ -53,12 +51,9 @@ administrators or connected service frameworks.
 %patch0 -p1 -b .msg_loc
 %patch1 -p1 -b .chkconfig
 %patch2 -p1 -b .script_loc
-%patch3 -p1 -b .unusevar
 %patch4 -p1 -b .lpdscriptloc
 %patch5 -p1 -b .verbose
-%patch6 -p1 -b .return
-%patch7 -p1 -b .message
-%patch8 -p1 -b .fork
+%patch6 -p1 -b .bz#1452130
 
 %patch10 -p1 -b .tmpraces
 
@@ -82,7 +77,6 @@ ln -sfv %{_sbindir}/usysattn $RPM_BUILD_ROOT/%{_sbindir}/usysfault
 %dir %{_var}/log/dump
 %{_mandir}/man8/*
 %config(noreplace) %attr(644,root,root) %{_sysconfdir}/%{name}/ppc64-diag.config
-%attr(744,root,root) %{_sysconfdir}/%{name}/prrn_hotplug
 %attr(755,root,root) %{_sbindir}/*
 %dir %{_datadir}/%{name}
 %dir %attr(755,root,root) %{_datadir}/%{name}/message_catalog/
@@ -141,6 +135,15 @@ fi
 
 
 %changelog
+* Fri May 19 2017 Than Ngo <than@redhat.com> - 2.7.3-3
+- Resolves: #1452130 - display help and version information
+
+* Wed Mar 22 2017 Sinny Kumari <skumari@redhat.com> - 2.7.3-2
+- Related: #1380656 - Rebuild due to soname change in librtas package
+
+* Mon Jan 23 2017 Rafael Fonseca <rdossant@redhat.com> - 2.7.3-1
+- Resolves: #1380649 - Update to 2.7.3
+
 * Thu Jun 09 2016 Rafael Fonseca <rdossant@redhat.com> - 2.7.1-2
 - Resolves: #1343992 - opal_errd service fails to start
 

@@ -1,15 +1,3 @@
-diff --git a/Makefile b/Makefile
-index 5e2aaf7..6875b75 100644
---- a/Makefile
-+++ b/Makefile
-@@ -4,7 +4,6 @@
- 
- include rules.mk
- 
--.SILENT:
- BUILD_DIR=$(CURDIR)
- 
- SUBDIRS = common rtas_errd diags scripts ela lpd opal_errd opal-dump-parse
 diff --git a/diags/Makefile b/diags/Makefile
 index 5c20a84..b371f65 100644
 --- a/diags/Makefile
@@ -18,13 +6,13 @@ index 5c20a84..b371f65 100644
  
  diag_encl: $(DIAG_ENCL_OBJS)
  	@echo "LD $(WORK_DIR)/$@"
--	@$(CC) $(CFLAGS) $(INCLUDE) $(COMMON_UTILS_OBJ) -o $@ $^ $(DIAG_ENCL_LIBS)
-+	$(CC) $(CFLAGS) $(INCLUDE) $(COMMON_UTILS_OBJ) -o $@ $^ $(DIAG_ENCL_LIBS)
+-	@$(CC) $(CFLAGS) $(LDFLAGS) $(INCLUDE) $(COMMON_UTILS_OBJ) -o $@ $^ $(DIAG_ENCL_LIBS)
++	$(CC) $(CFLAGS) $(LDFLAGS) $(INCLUDE) $(COMMON_UTILS_OBJ) -o $@ $^ $(DIAG_ENCL_LIBS)
  
  encl_led: $(ENCL_LED_OBJS)
  	@echo "LD $(WORK_DIR)/$@"
--	@$(CC) $(CFLAGS) $(INCLUDE) $(COMMON_UTILS_OBJ) -o $@ $^
-+	$(CC) $(CFLAGS) $(INCLUDE) $(COMMON_UTILS_OBJ) -o $@ $^
+-	@$(CC) $(CFLAGS) $(LDFLAGS) $(INCLUDE) $(COMMON_UTILS_OBJ) -o $@ $^
++	$(CC) $(CFLAGS) $(LDFLAGS) $(INCLUDE) $(COMMON_UTILS_OBJ) -o $@ $^
  
  diag_encl.o: encl_util.h diag_encl.h
  
@@ -32,20 +20,20 @@ diff --git a/rtas_errd/Makefile b/rtas_errd/Makefile
 index 9985936..0b65230 100644
 --- a/rtas_errd/Makefile
 +++ b/rtas_errd/Makefile
-@@ -31,11 +31,11 @@ rtas_errd: $(RTAS_ERRD_OBJS) $(COMMON_UTILS_OBJ)
+@@ -30,11 +30,11 @@
  
  convert_dt_node_props: $(DT_NODE_OBJS)
  	@echo "LD $(WORK_DIR)/$@"
--	@$(CC) $(CFLAGS) -o $@ $^
-+	$(CC) $(CFLAGS) -o $@ $^
+-	@$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^
++	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^
  
  extract_platdump: $(EXTRACT_PLATDUMP_OBJS)
  	@echo "LD $(WORK_DIR)/$@"
--	@$(CC) $(CFLAGS) -o $@ $^ $(EXTRACT_PLATDUMP_LIBS)
-+	$(CC) $(CFLAGS) -o $@ $^ $(EXTRACT_PLATDUMP_LIBS)
+-	@$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(EXTRACT_PLATDUMP_LIBS)
++	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(EXTRACT_PLATDUMP_LIBS)
  
  install: all
- 	@$(call install_sbin,$(CMDS),$(DESTDIR))	
+ 	@$(call install_sbin,$(CMDS),$(DESTDIR))
 diff --git a/rules.mk b/rules.mk
 index f3c8334..a3c05dd 100644
 --- a/rules.mk
@@ -55,7 +43,7 @@ index f3c8334..a3c05dd 100644
  # Default target for building object files
  %.o: %.c
 -	@echo "CC $(WORK_DIR)/$@"
--	@$(CC) -c $(AM_CFLAGS) $(CFLAGS) $<
-+	$(CC) -c $(AM_CFLAGS) $(CFLAGS) $<
+-	@$(CC) -c $(AM_CFLAGS) $(CFLAGS) $(CPPFLAGS) $<
++	$(CC) -c $(AM_CFLAGS) $(CFLAGS) $(CPPFLAGS) $<
  
  
