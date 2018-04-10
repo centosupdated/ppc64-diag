@@ -1,5 +1,5 @@
 Name:           ppc64-diag
-Version:        2.7.3
+Version:        2.7.4
 Release:        3%{?dist}
 Summary:        PowerLinux Platform Diagnostics
 URL:            http://sourceforge.net/projects/linux-diag/files/ppc64-diag/
@@ -9,6 +9,7 @@ ExclusiveArch:  ppc64 ppc64le
 BuildRequires:  libservicelog-devel, flex, perl, byacc, librtas-devel >= 1.4.0
 BuildRequires:  libvpd-devel, systemd, systemd-devel
 BuildRequires:  ncurses-devel
+BuildRequires:  autoconf automake libtool
 Requires(post): systemd
 Requires(preun): systemd
 Requires:       servicelog, lsvpd >= 1.7.1
@@ -18,20 +19,21 @@ Requires:       librtas
 Requires:       powerpc-utils >= 1.3.2
 Source0:        http://downloads.sourceforge.net/project/linux-diag/ppc64-diag/v%{version}/%{name}-%{version}.tar.gz
 Source1:        rtas_errd.service
-Patch0:         ppc64-diag-2.4.2-messagecatalog-location.patch
-Patch1:         ppc64-diag-2.4.2-chkconfig.patch
-Patch2:         ppc64-diag-2.4.3-scriptlocation.patch
-Patch4:         ppc64-diag-2.6.1-lpdscriptloc.patch
-Patch5:         ppc64-diag-2.6.1-verbose-build.patch
-# upstream fix https://sourceforge.net/p/linux-diag/ppc64-diag/ci/73a33e119da99b57a26686d646ec4bb0b175fc74/
-# for bz#1452130
-Patch6:         ppc64-diag-2.7.3-bz1452130-display-help-and-version-information.patch
 
+Patch0:         ppc64-diag-2.7.4-messagecatalog-location.patch
+Patch1:         ppc64-diag-2.4.2-chkconfig.patch
+Patch2:         ppc64-diag-2.7.4-scriptlocation.patch
+Patch4:         ppc64-diag-2.7.4-lpdscriptloc.patch
+# patch5-patch9 fix bz#1525443, disk diagnostics issues
+Patch5:         ppc64-diag-v2.7.4-fix-service-scripts.patch
+Patch6:         ppc64-diag-v2.7.4-increase-buffer-length-size-to-read-complete-system-vpd-infomation.patch
+Patch7:         ppc64-diag-v2.7.4-remove-timestamp-from-disk-health-log-file.patch
+Patch8:         ppc64-diag-v2.7.4-create-diag_disk-log-directory-manually-if-not-present.patch
+Patch9:         ppc64-diag-2.7.4-fix-build-warning.patch
 # patch from https://bugzilla.novell.com/show_bug.cgi?id=882667
 # attachment https://bugzilla.novell.com/attachment.cgi?id=599147
 # resolving https://bugzilla.redhat.com/show_bug.cgi?id=1109371
 Patch10:        ppc64-diag-tmpraces.patch
-
 
 %description
 This package contains various diagnostic tools for PowerLinux.
@@ -52,13 +54,18 @@ administrators or connected service frameworks.
 %patch1 -p1 -b .chkconfig
 %patch2 -p1 -b .script_loc
 %patch4 -p1 -b .lpdscriptloc
-%patch5 -p1 -b .verbose
-%patch6 -p1 -b .bz#1452130
-
+%patch5 -p1 -b .fix-service-scripts
+%patch6 -p1 -b .increase-buffer-length-size-to-read-complete-system-vpd-infomation
+%patch7 -p1 -b .remove-timestamp-from-disk-health-log-file
+%patch8 -p1 -b .create-diag_disk-log-directory-manually-if-not-present
+%patch9 -p1 -b .fix-build-warning.patch
 %patch10 -p1 -b .tmpraces
 
 %build
-CFLAGS="%{optflags} -fno-strict-aliasing" CXXFLAGS="%{optflags} -fno-strict-aliasing" make %{?_smp_mflags}
+%global optflags %{optflags} -fno-strict-aliasing
+./autogen.sh
+%configure
+make V=1 %{?_smp_mflags}
 
 %install
 make install DESTDIR=$RPM_BUILD_ROOT
@@ -68,22 +75,28 @@ mkdir -p $RPM_BUILD_ROOT/%{_unitdir}
 install -m644 %{SOURCE1} $RPM_BUILD_ROOT/%{_unitdir}
 mkdir $RPM_BUILD_ROOT/%{_sysconfdir}/%{name}/ses_pages
 mkdir -p $RPM_BUILD_ROOT/%{_var}/log/dump
-ln -sfv %{_sbindir}/usysattn $RPM_BUILD_ROOT/%{_sbindir}/usysfault
+#pushd $RPM_BUILD_ROOT/%{_sbindir}/
+#ln -sf usysattn usysfault
+#ln -sf usysident usysattn
+#popd
+#rm -f $RPM_BUILD_ROOT%{_docdir}/%{name}/COPYING $RPM_BUILD_ROOT%{_docdir}/%{name}/README
 
 %files
-%doc COPYING
+%defattr (-,root,root,-)
+%doc %{_docdir}/%{name}/COPYING
+%doc %{_docdir}/%{name}/README
 %dir %{_sysconfdir}/%{name}
 %dir %{_sysconfdir}/%{name}/ses_pages
+%dir %{_var}/log/ppc64-diag/diag_disk
 %dir %{_var}/log/dump
-%{_mandir}/man8/*
-%config(noreplace) %attr(644,root,root) %{_sysconfdir}/%{name}/ppc64-diag.config
-%attr(755,root,root) %{_sbindir}/*
 %dir %{_datadir}/%{name}
-%dir %attr(755,root,root) %{_datadir}/%{name}/message_catalog/
+%dir %{_datadir}/%{name}/message_catalog
+%config(noreplace) %{_sysconfdir}/%{name}/ppc64-diag.config
+%{_sbindir}/*
+%{_mandir}/man8/*
 %attr(755,root,root) %{_libexecdir}/%{name}/ppc64_diag_migrate
 %attr(755,root,root) %{_libexecdir}/%{name}/ppc64_diag_mkrsrc
 %attr(755,root,root) %{_libexecdir}/%{name}/ppc64_diag_notify
-#%attr(755,root,root) %{_libexecdir}/%{name}/ppc64_diag_servagent
 %attr(755,root,root) %{_libexecdir}/%{name}/ppc64_diag_setup
 %attr(755,root,root) %{_libexecdir}/%{name}/lp_diag_setup
 %attr(755,root,root) %{_libexecdir}/%{name}/lp_diag_notify
@@ -99,6 +112,7 @@ ln -sfv %{_sbindir}/usysattn $RPM_BUILD_ROOT/%{_sbindir}/usysfault
 %attr(755,root,root) %{_libexecdir}/%{name}/opal_errd
 %attr(644,root,root) %{_unitdir}/rtas_errd.service
 %attr(644,root,root) %{_unitdir}/opal_errd.service
+%attr(755,root,root) /etc/cron.daily/run_diag_encl
 
 %post
 # Post-install script --------------------------------------------------
@@ -135,6 +149,15 @@ fi
 
 
 %changelog
+* Wed Dec 13 2017 Than Ngo <than@redhat.com> - 2.7.4-3
+- Resolves: #1525443 - resolve disk diagnostics issues
+
+* Sat Sep 16 2017 Than Ngo <than@redhat.com> - 2.7.4-2
+- Related: #1456537 - make verbose and build with -fno-strict-aliasing
+
+* Fri Sep 15 2017 Than Ngo <than@redhat.com> - 2.7.4-1
+- Resolves: #1456537 - update to 2.7.4
+
 * Fri May 19 2017 Than Ngo <than@redhat.com> - 2.7.3-3
 - Resolves: #1452130 - display help and version information
 

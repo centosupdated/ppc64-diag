@@ -1,15 +1,3 @@
-diff --git a/lpd/test/Makefile b/lpd/test/Makefile
-index c855426..05f7ac1 100644
---- a/lpd/test/Makefile
-+++ b/lpd/test/Makefile
-@@ -2,7 +2,6 @@
- # Makefile for lp/test
- #
- 
--.SILENT:
- include ../../rules.mk
- 
- CMDS = ledtool sesdevices
 diff --git a/lpd/test/lpd_ela_test.sh b/lpd/test/lpd_ela_test.sh
 index 0e0ebea..8f0c751 100755
 --- a/lpd/test/lpd_ela_test.sh
