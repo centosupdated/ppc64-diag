@@ -1,0 +1,26 @@
+commit d42252e93ea4a80fbad5646399f29ebe2a54013f
+Author: Ankit Kumar <ankit@linux.vnet.ibm.com>
+Date:   Mon Sep 25 12:36:24 2017 +0530
+
+    Create diag_disk path part of installation
+    
+    `make install` creates `/var/log/ppc64-diag/diag_disk` directory.
+    But rpmbuild will not pick up this directory unless we specify
+    explicitly under files section.
+    
+    Signed-off-by: Ankit Kumar <ankit@linux.vnet.ibm.com>
+    [Updated description - Vasant]
+    Signed-off-by: Vasant Hegde <hegdevasant@linux.vnet.ibm.com>
+
+diff --git a/ppc64-diag.spec.in b/ppc64-diag.spec.in
+index cb77609..280aa07 100644
+--- a/ppc64-diag.spec.in
++++ b/ppc64-diag.spec.in
+@@ -61,6 +61,7 @@ mkdir -p $RPM_BUILD_ROOT/var/log/opal-elog
+ /usr/sbin/*
+ %dir /etc/%{name}
+ %dir /etc/%{name}/ses_pages
++%dir /var/log/ppc64-diag/diag_disk
+ %dir /var/log/dump
+ %dir /var/log/opal-elog
+ %config /etc/%{name}/*
