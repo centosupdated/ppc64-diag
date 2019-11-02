@@ -1,0 +1,27 @@
+diff --git a/lpd/test/lpd_ela_test.sh b/lpd/test/lpd_ela_test.sh
+index 0e0ebea..8f0c751 100755
+--- a/lpd/test/lpd_ela_test.sh
++++ b/lpd/test/lpd_ela_test.sh
+@@ -22,7 +22,7 @@ EXECUTION_LOG="$LOG_DIR/$SCRIPT_NAME.log"
+ ERROR_LOG="$LOG_DIR/$SCRIPT_NAME.err"
+ 
+ TMP_DIR="/var/tmp/ras"
+-mkdir -p $TMP_DIR
++mkdir $TMP_DIR || exit 1
+ MESSAGE_FILE="$TMP_DIR/messages"
+ TMP_FILE="$TMP_DIR/$SCRIPT_NAME.tmp"
+ 
+diff --git a/scripts/ppc64_diag_mkrsrc b/scripts/ppc64_diag_mkrsrc
+index 6023a71..4df8b72 100755
+--- a/scripts/ppc64_diag_mkrsrc
++++ b/scripts/ppc64_diag_mkrsrc
+@@ -149,7 +149,7 @@ if (-e "/proc/device-tree/ibm,converged-loc-codes") {
+ }
+ 
+ # Retrieve Extended Error Data (EED)
+-mkdir "/tmp/diagSEsnap", 0775;
++mkdir "/tmp/diagSEsnap", 0700 || die "mkdir failed: $!";
+ $general_eed_file = "/tmp/diagSEsnap/snapH.tar.gz";
+ system("/usr/sbin/snap -o $general_eed_file 2>/dev/null 1>&2");
+ $cstop_eed_file = "";
+
