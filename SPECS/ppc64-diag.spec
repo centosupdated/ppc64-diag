@@ -1,6 +1,6 @@
 Name:           ppc64-diag
-Version:        2.7.4
-Release:        4%{?dist}
+Version:        2.7.5
+Release:        2%{?dist}
 Summary:        PowerLinux Platform Diagnostics
 URL:            http://sourceforge.net/projects/linux-diag/files/ppc64-diag/
 Group:          System Environment/Base
@@ -18,7 +18,7 @@ Requires:       servicelog, lsvpd
 # powerpc-utils version.
 Requires:       powerpc-utils >= 1.3.0
 
-Source0:        http://downloads.sourceforge.net/project/linux-diag/ppc64-diag/%{version}/%{name}-%{version}.tar.gz
+Source0:        http://downloads.sourceforge.net/project/linux-diag/ppc64-diag/v%{version}/%{name}-%{version}.tar.gz
 Source1:        add_regex.8
 Source2:        convert_dt_node_props.8
 Source3:        extract_opal_dump.8
@@ -30,13 +30,7 @@ Patch0:         ppc64-diag-messagecatalog-location.patch
 Patch2:         ppc64-diag-scriptlocation.patch
 Patch3:         ppc64-diag-lpdscriptloc.patch
 Patch4:         ppc64-diag-permission.patch
-# https://sourceforge.net/p/linux-diag/ppc64-diag/ci/608507ea8ed81209204feacbbde40e234d261141/
-Patch5:         ppc64-diag-service.patch
-# 1657757 - diag_encl -d fails with error "Unable to read system"
-Patch6:         ppc64-diag-2.7.4-d42252e93ea4a80fbad5646399f29ebe2a54013f.patch
-Patch7:         ppc64-diag-2.7.4-1837ee17e201c66ed13ae1665a08a92fc42cb347.patch
-Patch8:         ppc64-diag-2.7.4-7be810122b48af0c095c1d1d5e8bd0b124026ed4.patch
-Patch9:         ppc64-diag-2.7.4-d2ec2733829b69f8b935f328f5cc2396e4c2af70.patch
+Patch5:         ppc64-diag-2.7.5-getopt-help.patch
 
 %description
 This package contains various diagnostic tools for PowerLinux.
@@ -70,6 +64,9 @@ mkdir -p $RPM_BUILD_ROOT/%{_unitdir}
 mkdir -p $RPM_BUILD_ROOT/%{_sysconfdir}/%{name}/ses_pages
 mkdir -p $RPM_BUILD_ROOT/%{_localstatedir}/log/dump
 mkdir -p $RPM_BUILD_ROOT/%{_localstatedir}/log/opal-elog
+mkdir -p $RPM_BUILD_ROOT/%{_localstatedir}/log/%{name}
+mkdir -p $RPM_BUILD_ROOT/%{_localstatedir}/log/%{name}/diag_disk
+ 
 ln -sfv %{_sbindir}/usysattn $RPM_BUILD_ROOT/%{_sbindir}/usysfault
 install -m 644 %{SOURCE1} %{SOURCE2} %{SOURCE3} %{SOURCE4} %{SOURCE5} $RPM_BUILD_ROOT/%{_mandir}/man8/
 
@@ -78,6 +75,7 @@ install -m 644 %{SOURCE1} %{SOURCE2} %{SOURCE3} %{SOURCE4} %{SOURCE5} $RPM_BUILD
 %doc README
 %dir %{_sysconfdir}/%{name}
 %dir %{_sysconfdir}/%{name}/ses_pages
+%dir %{_localstatedir}/log/%{name}
 %dir %{_localstatedir}/log/%{name}/diag_disk
 %dir %{_localstatedir}/log/dump
 %dir %{_localstatedir}/log/opal-elog
@@ -113,6 +111,7 @@ if [ "$1" = "1" ]; then # first install
 elif [ "$1" = "2" ]; then # upgrade
     systemctl restart opal_errd.service >/dev/null
     systemctl restart rtas_errd.service >/dev/null
+    systemctl daemon-reload > /dev/null 2>&1
 fi
 
 %preun
@@ -124,6 +123,7 @@ if [ "$1" = "0" ]; then # last uninstall
     systemctl -q disable rtas_errd.service
     %{_libexecdir}/%{name}/ppc64_diag_setup --unregister >/dev/null
     %{_libexecdir}/%{name}/lp_diag_setup --unregister >/dev/null
+    systemctl daemon-reload > /dev/null 2>&1
 fi
 
 %triggerin -- librtas
@@ -135,6 +135,12 @@ fi
 
 
 %changelog
+* Wed Jun 19 2019 Than Ngo <than@redhat.com> - 2.7.5-2
+- Resolves: #1721497, added /var/log/ppc64-diag and systemctl daemon-reload
+
+* Tue Apr 30 2019 Than Ngo <than@redhat.com> - 2.7.5-1
+- Resolves: #1664093, update to latest upstream 2.7.5
+
 * Mon Dec 10 2018 Than Ngo <than@redhat.com> - 2.7.4-4
 - install missing man pages
 
