@@ -1,6 +1,6 @@
 Name:           ppc64-diag
-Version:        2.7.5
-Release:        2%{?dist}
+Version:        2.7.6
+Release:        1%{?dist}
 Summary:        PowerLinux Platform Diagnostics
 URL:            http://sourceforge.net/projects/linux-diag/files/ppc64-diag/
 Group:          System Environment/Base
@@ -12,6 +12,7 @@ BuildRequires:  ncurses-devel
 BuildRequires:  librtas-devel >= 1.4.0
 BuildRequires:  systemd-devel
 BuildRequires:  libtool
+BuildRequires:  bison
 
 Requires:       servicelog, lsvpd
 # PCI hotplug support on PowerKVM guest depends on below
@@ -135,6 +136,9 @@ fi
 
 
 %changelog
+* Thu Nov 07 2019 Than Ngo <than@redhat.com> - 2.7.6-1
+- Resolves: #1725200, rebase to 2.7.6
+
 * Wed Jun 19 2019 Than Ngo <than@redhat.com> - 2.7.5-2
 - Resolves: #1721497, added /var/log/ppc64-diag and systemctl daemon-reload
 
