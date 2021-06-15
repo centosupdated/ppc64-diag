@@ -1,27 +1,3 @@
-diff -up ppc64-diag-2.7.4/lpd/Makefile.am.than ppc64-diag-2.7.4/lpd/Makefile.am
---- ppc64-diag-2.7.4/lpd/Makefile.am.than	2018-03-08 16:44:34.393958279 +0100
-+++ ppc64-diag-2.7.4/lpd/Makefile.am	2018-03-08 16:45:29.624967349 +0100
-@@ -46,16 +46,16 @@ all-local-lpd:
- AM_LOCALS += all-local-lpd
- 
- install-exec-hook-lpd:
--	install -d --mode=755 $(DESTDIR)/etc/ppc64-diag
--	install -D --mode=744 $(LPD_SCRIPT) $(DESTDIR)/etc/ppc64-diag/
-+	install -d --mode=755 $(DESTDIR)/usr/libexec/ppc64-diag
-+	install -D --mode=744 $(LPD_SCRIPT) $(DESTDIR)/usr/libexec/ppc64-diag/
- 	$(LN_S) $(sbindir)/usysident $(DESTDIR)/$(sbindir)/usysattn
- 	$(LN_S) $(sbindir)/usysident $(DESTDIR)/$(sbindir)/usysfault
- 
- INSTALL_EXEC_HOOKS += install-exec-hook-lpd
- 
- uninstall-hook-lpd:
--	rm -f $(DESTDIR)/etc/ppc64-diag/lp_diag_setup
--	rm -f $(DESTDIR)/etc/ppc64-diag/lp_diag_notify
-+	rm -f $(DESTDIR)/usr/libexec/ppc64-diag/lp_diag_setup
-+	rm -f $(DESTDIR)/usr/libexec/ppc64-diag/lp_diag_notify
- 	rm -f $(sbindir)/usysattn
- 	rm -f $(sbindir)/usysfault
- 
 diff -up ppc64-diag-2.7.4/lpd/scripts/lp_diag_notify.than ppc64-diag-2.7.4/lpd/scripts/lp_diag_notify
 --- ppc64-diag-2.7.4/lpd/scripts/lp_diag_notify.than	2018-03-08 16:43:08.482388675 +0100
 +++ ppc64-diag-2.7.4/lpd/scripts/lp_diag_notify	2018-03-08 16:43:32.732831731 +0100
@@ -52,4 +28,28 @@ diff -up ppc64-diag-2.7.4/lpd/scripts/lp_diag_setup.than ppc64-diag-2.7.4/lpd/sc
 +    ["/usr/libexec/ppc64-diag/lp_diag_notify -r",
       "--type=REPAIR --method=num_arg"],
  );
+ 
+diff -up ppc64-diag-2.7.7/lpd/Makefile.am.orig ppc64-diag-2.7.7/lpd/Makefile.am
+--- ppc64-diag-2.7.7/lpd/Makefile.am.orig	2021-05-17 09:41:42.414331949 +0200
++++ ppc64-diag-2.7.7/lpd/Makefile.am	2021-05-17 09:42:54.463293519 +0200
+@@ -46,16 +46,16 @@ all-local-lpd:
+ AM_LOCALS += all-local-lpd
+ 
+ install-exec-hook-lpd:
+-	install -d --mode=755 $(DESTDIR)/etc/ppc64-diag
+-	install -D --mode=744 $(LPD_SCRIPT) $(DESTDIR)/etc/ppc64-diag/
++	install -d --mode=755 $(DESTDIR)/usr/libexec/ppc64-diag
++	install -D --mode=744 $(LPD_SCRIPT) $(DESTDIR)/usr/libexec/ppc64-diag/
+ 	(cd $(DESTDIR)/$(sbindir) && $(LN_S) -f usysident usysattn)
+ 	(cd $(DESTDIR)/$(sbindir) && $(LN_S) -f usysident usysfault)
+ 
+ INSTALL_EXEC_HOOKS += install-exec-hook-lpd
+ 
+ uninstall-hook-lpd:
+-	rm -f $(DESTDIR)/etc/ppc64-diag/lp_diag_setup
+-	rm -f $(DESTDIR)/etc/ppc64-diag/lp_diag_notify
++	rm -f $(DESTDIR)/usr/libexec/ppc64-diag/lp_diag_setup
++	rm -f $(DESTDIR)/usr/libexec/ppc64-diag/lp_diag_notify
+ 	rm -f $(sbindir)/usysattn
+ 	rm -f $(sbindir)/usysfault
  
