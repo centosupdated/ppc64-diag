@@ -2,8 +2,8 @@
 %global __requires_exclude %{?__requires_exclude:%__requires_exclude|}\/usr\/libexec\/ppc64-diag\/servevent_parse.pl
 
 Name:           ppc64-diag
-Version:        2.7.6
-Release:        2%{?dist}
+Version:        2.7.7
+Release:        1%{?dist}
 Summary:        PowerLinux Platform Diagnostics
 URL:            https://github.com/power-ras/ppc64-diag
 Group:          System Environment/Base
@@ -84,7 +84,7 @@ install -m 644 %{SOURCE1} %{SOURCE2} %{SOURCE3} %{SOURCE4} %{SOURCE5} $RPM_BUILD
 
 %files
 %license COPYING
-%doc README
+%doc README.md
 %dir %{_sysconfdir}/%{name}
 %dir %{_sysconfdir}/%{name}/ses_pages
 %dir %{_localstatedir}/log/%{name}
@@ -177,6 +177,9 @@ if [ "$1" = "0" ]; then # last uninstall
 fi
 
 %changelog
+* Mon May 17 2021 Than Ngo <than@redhat.com> - 2.7.7-1
+- Resolves: #1779206, rebase to 2.7.7
+
 * Thu Mar 26 2020 Than Ngo <than@redhat.com> - 2.7.6-2
 - Resolves: #1814335, create rtas subpackage to avoid the perl dependency
 
