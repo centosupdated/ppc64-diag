@@ -1,40 +1,3 @@
-diff -up ppc64-diag-2.7.4/ela/Makefile.am.than ppc64-diag-2.7.4/ela/Makefile.am
---- ppc64-diag-2.7.4/ela/Makefile.am.than	2018-03-08 15:41:37.994892051 +0100
-+++ ppc64-diag-2.7.4/ela/Makefile.am	2018-03-08 15:43:58.847464269 +0100
-@@ -68,22 +68,22 @@ clean-local-ela:
- CLEAN_LOCALS += clean-local-ela
- 
- install-exec-hook-ela:
--	install -d --mode=755 $(DESTDIR)/etc/ppc64-diag/message_catalog/with_regex/
--	install -D --mode=744 $(CATALOG) $(DESTDIR)/etc/ppc64-diag/message_catalog/
-+	install -d --mode=755 $(DESTDIR)/usr/share/ppc64-diag/message_catalog/with_regex/
-+	install -D --mode=744 $(CATALOG) $(DESTDIR)/usr/share/ppc64-diag/message_catalog/
- 	install -D --mode=744 $(CATALOG_REGEX) \
--		$(DESTDIR)/etc/ppc64-diag/message_catalog/with_regex/
-+		$(DESTDIR)/usr/share/ppc64-diag/message_catalog/with_regex/
- 
- INSTALL_EXEC_HOOKS += install-exec-hook-ela
- 
- uninstall-hook-ela:
--	rm -f $(DESTDIR)/etc/ppc64-diag/message_catalog/cxgb3
--	rm -f $(DESTDIR)/etc/ppc64-diag/message_catalog/e1000e
--	rm -f $(DESTDIR)/etc/ppc64-diag/message_catalog/exceptions
--	rm -f $(DESTDIR)/etc/ppc64-diag/message_catalog/reporters
--	rm -f $(DESTDIR)/etc/ppc64-diag/message_catalog/gpfs
--	rm -f $(DESTDIR)/etc/ppc64-diag/message_catalog/with_regex/cxgb3
--	rm -f $(DESTDIR)/etc/ppc64-diag/message_catalog/with_regex/e1000e
--	rm -f $(DESTDIR)/etc/ppc64-diag/message_catalog/with_regex/gpfs
-+	rm -f $(DESTDIR)/usr/share/ppc64-diag/message_catalog/cxgb3
-+	rm -f $(DESTDIR)/usr/share/ppc64-diag/message_catalog/e1000e
-+	rm -f $(DESTDIR)/usr/share/ppc64-diag/message_catalog/exceptions
-+	rm -f $(DESTDIR)/usr/share/ppc64-diag/message_catalog/reporters
-+	rm -f $(DESTDIR)/usr/share/ppc64-diag/message_catalog/gpfs
-+	rm -f $(DESTDIR)/usr/share/ppc64-diag/message_catalog/with_regex/cxgb3
-+	rm -f $(DESTDIR)/usr/share/ppc64-diag/message_catalog/with_regex/e1000e
-+	rm -f $(DESTDIR)/usr/share/ppc64-diag/message_catalog/with_regex/gpfs
- 
- UNINSTALL_HOOKS += uninstall-hook-ela
- 
 diff -up ppc64-diag-2.7.4/ela/catalogs.h.than ppc64-diag-2.7.4/ela/catalogs.h
 --- ppc64-diag-2.7.4/ela/catalogs.h.than	2018-03-08 15:44:23.267910229 +0100
 +++ ppc64-diag-2.7.4/ela/catalogs.h	2018-03-08 15:46:08.669835054 +0100
@@ -71,3 +34,40 @@ diff -up ppc64-diag-2.7.4/ela/syslog_to_svclog.cpp.than ppc64-diag-2.7.4/ela/sys
  "-d\t\tPrint debugging output on stderr.\n"
  "-e end_time\tStop upon reading message with timestamp after end_time.\n"
  "-F\t\tDon't stop at EOF; process newly logged messages as they occur.\n"
+diff -up ppc64-diag-2.7.7/ela/Makefile.am.orig ppc64-diag-2.7.7/ela/Makefile.am
+--- ppc64-diag-2.7.7/ela/Makefile.am.orig	2021-05-17 09:33:12.892415129 +0200
++++ ppc64-diag-2.7.7/ela/Makefile.am	2021-05-17 09:39:06.332399898 +0200
+@@ -62,22 +62,22 @@ clean-local-ela:
+ CLEAN_LOCALS += clean-local-ela
+ 
+ install-exec-hook-ela:
+-	install -d --mode=655 $(DESTDIR)/etc/ppc64-diag/message_catalog/with_regex/
+-	install -D --mode=644 $(CATALOG) $(DESTDIR)/etc/ppc64-diag/message_catalog/
++	install -d --mode=755 $(DESTDIR)/usr/share/ppc64-diag/message_catalog/with_regex/
++	install -D --mode=644 $(CATALOG) $(DESTDIR)/usr/share/ppc64-diag/message_catalog/
+ 	install -D --mode=644 $(CATALOG_REGEX) \
+-		$(DESTDIR)/etc/ppc64-diag/message_catalog/with_regex/
++		$(DESTDIR)/usr/share/ppc64-diag/message_catalog/with_regex/
+ 
+ INSTALL_EXEC_HOOKS += install-exec-hook-ela
+ 
+ uninstall-hook-ela:
+-	rm -f $(DESTDIR)/etc/ppc64-diag/message_catalog/cxgb3
+-	rm -f $(DESTDIR)/etc/ppc64-diag/message_catalog/e1000e
+-	rm -f $(DESTDIR)/etc/ppc64-diag/message_catalog/exceptions
+-	rm -f $(DESTDIR)/etc/ppc64-diag/message_catalog/reporters
+-	rm -f $(DESTDIR)/etc/ppc64-diag/message_catalog/gpfs
+-	rm -f $(DESTDIR)/etc/ppc64-diag/message_catalog/with_regex/cxgb3
+-	rm -f $(DESTDIR)/etc/ppc64-diag/message_catalog/with_regex/e1000e
+-	rm -f $(DESTDIR)/etc/ppc64-diag/message_catalog/with_regex/gpfs
++	rm -f $(DESTDIR)/usr/share/ppc64-diag/message_catalog/cxgb3
++	rm -f $(DESTDIR)/usr/share/ppc64-diag/message_catalog/e1000e
++	rm -f $(DESTDIR)/usr/share/ppc64-diag/message_catalog/exceptions
++	rm -f $(DESTDIR)/usr/share/ppc64-diag/message_catalog/reporters
++	rm -f $(DESTDIR)/usr/share/ppc64-diag/message_catalog/gpfs
++	rm -f $(DESTDIR)/usr/share/ppc64-diag/message_catalog/with_regex/cxgb3
++	rm -f $(DESTDIR)/usr/share/ppc64-diag/message_catalog/with_regex/e1000e
++	rm -f $(DESTDIR)/usr/share/ppc64-diag/message_catalog/with_regex/gpfs
+ 
+ UNINSTALL_HOOKS += uninstall-hook-ela
+ 
