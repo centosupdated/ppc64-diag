@@ -1,17 +1,17 @@
 Name:           ppc64-diag
-Version:        2.7.7
-Release:        2%{?dist}
+Version:        2.7.8
+Release:        1%{?dist}
 Summary:        PowerLinux Platform Diagnostics
 URL:            https://github.com/power-ras/%{name}
 License:        GPLv2
 ExclusiveArch:  ppc %{power64}
-BuildRequires: make
+BuildRequires:  make
 BuildRequires:  gcc-c++
 BuildRequires:  libservicelog-devel
 BuildRequires:  flex
 BuildRequires:  perl-interpreter
 BuildRequires:  byacc
-BuildRequires:  libvpd-devel
+BuildRequires:  libvpd-devel >= 2.2.9
 BuildRequires:  ncurses-devel
 BuildRequires:  librtas-devel >= 1.4.0
 BuildRequires:  systemd-units
@@ -24,7 +24,7 @@ Requires:       servicelog
 Requires:       lsvpd
 Requires:       powerpc-utils >= 1.3.0
 
-Source0:        https://github.com/power-ras/p%{name}/archive/v%{version}/%{name}-%{version}.tar.gz
+Source0:        https://github.com/power-ras/%{name}/archive/v%{version}/%{name}-%{version}.tar.gz
 Source1:        add_regex.8
 Source2:        convert_dt_node_props.8
 Source3:        extract_opal_dump.8
@@ -32,10 +32,7 @@ Source4:        extract_platdump.8
 Source5:        rtas_errd.8
 
 # fix paths and permissions
-Patch0:         ppc64-diag-messagecatalog-location.patch
-Patch2:         ppc64-diag-scriptlocation.patch
-Patch3:         ppc64-diag-lpdscriptloc.patch
-Patch4:         ppc64-diag-permission.patch
+Patch0:         ppc64-diag-fedora.patch
 
 %description
 This package contains various diagnostic tools for PowerLinux.
@@ -170,6 +167,9 @@ if [ "$1" = "0" ]; then # last uninstall
 fi
 
 %changelog
+* Fri May 06 2022 Than Ngo <than@redhat.com> - 2.7.8-1
+- Resolves: #2051286, rebase to 2.7.8
+
 * Tue Aug 10 2021 Mohan Boddu <mboddu@redhat.com> - 2.7.7-2
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
