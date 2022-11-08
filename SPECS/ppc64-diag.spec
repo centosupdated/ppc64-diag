@@ -2,7 +2,7 @@
 %global __requires_exclude %{?__requires_exclude:%__requires_exclude|}\/usr\/libexec\/ppc64-diag\/servevent_parse.pl
 
 Name:           ppc64-diag
-Version:        2.7.7
+Version:        2.7.8
 Release:        1%{?dist}
 Summary:        PowerLinux Platform Diagnostics
 URL:            https://github.com/power-ras/ppc64-diag
@@ -10,14 +10,16 @@ Group:          System Environment/Base
 License:        GPLv2
 ExclusiveArch:  ppc %{power64}
 
+BuildRequires:  make
+BuildRequires:  gcc-c++
 BuildRequires:  libservicelog-devel
 BuildRequires:  flex
 BuildRequires:  perl-interpreter
 BuildRequires:  byacc
-BuildRequires:  libvpd-devel
-BuildRequires:  systemd-units
+BuildRequires:  libvpd-devel >= 2.2.9
 BuildRequires:  ncurses-devel
 BuildRequires:  librtas-devel >= 1.4.0
+BuildRequires:  systemd-units
 BuildRequires:  systemd-devel
 BuildRequires:  libtool
 BuildRequires:  bison
@@ -25,7 +27,6 @@ BuildRequires:  bison
 Requires:       ppc64-diag-rtas >= 2.7.6
 Requires:       servicelog
 Requires:       lsvpd
-# PCI hotplug support on PowerKVM guest depends on below powerpc-utils version.
 Requires:       powerpc-utils >= 1.3.0
 
 Source0:        https://github.com/power-ras/%{name}/archive/v%{version}/%{name}-%{version}.tar.gz
@@ -36,11 +37,7 @@ Source4:        extract_platdump.8
 Source5:        rtas_errd.8
 
 # fix paths and permissions
-Patch0:         ppc64-diag-messagecatalog-location.patch
-Patch2:         ppc64-diag-scriptlocation.patch
-Patch3:         ppc64-diag-lpdscriptloc.patch
-Patch4:         ppc64-diag-permission.patch
-Patch5:         ppc64-diag-2.7.5-getopt-help.patch
+Patch0:         ppc64-diag-fedora.patch
 
 %description
 This package contains various diagnostic tools for PowerLinux.
@@ -76,8 +73,6 @@ mkdir -p $RPM_BUILD_ROOT/%{_unitdir}
 mkdir -p $RPM_BUILD_ROOT/%{_sysconfdir}/%{name}/ses_pages
 mkdir -p $RPM_BUILD_ROOT/%{_localstatedir}/log/dump
 mkdir -p $RPM_BUILD_ROOT/%{_localstatedir}/log/opal-elog
-mkdir -p $RPM_BUILD_ROOT/%{_localstatedir}/log/%{name}
-mkdir -p $RPM_BUILD_ROOT/%{_localstatedir}/log/%{name}/diag_disk
  
 ln -sfv %{_sbindir}/usysattn $RPM_BUILD_ROOT/%{_sbindir}/usysfault
 install -m 644 %{SOURCE1} %{SOURCE2} %{SOURCE3} %{SOURCE4} %{SOURCE5} $RPM_BUILD_ROOT/%{_mandir}/man8/
@@ -87,7 +82,6 @@ install -m 644 %{SOURCE1} %{SOURCE2} %{SOURCE3} %{SOURCE4} %{SOURCE5} $RPM_BUILD
 %doc README.md
 %dir %{_sysconfdir}/%{name}
 %dir %{_sysconfdir}/%{name}/ses_pages
-%dir %{_localstatedir}/log/%{name}
 %dir %{_localstatedir}/log/%{name}/diag_disk
 %dir %{_localstatedir}/log/dump
 %dir %{_localstatedir}/log/opal-elog
@@ -136,18 +130,18 @@ install -m 644 %{SOURCE1} %{SOURCE2} %{SOURCE3} %{SOURCE4} %{SOURCE5} $RPM_BUILD
 %{_libexecdir}/%{name}/lp_diag_setup --register >/dev/null 2>&1
 %{_libexecdir}/%{name}/ppc64_diag_setup --register >/dev/null 2>&1
 if [ "$1" = "1" ]; then # first install
-    systemctl -q enable opal_errd.service >/dev/null
-    systemctl start opal_errd.service >/dev/null
+    systemctl -q enable opal_errd.service >/dev/null 2>&1
+    systemctl start opal_errd.service >/dev/null 2>&1
 elif [ "$1" = "2" ]; then # upgrade
-    systemctl restart opal_errd.service >/dev/null
+    systemctl restart opal_errd.service >/dev/null 2>&1
     systemctl daemon-reload > /dev/null 2>&1
 fi
 
 %preun
 # Pre-uninstall script -------------------------------------------------
 if [ "$1" = "0" ]; then # last uninstall
-    systemctl stop opal_errd.service >/dev/null
-    systemctl -q disable opal_errd.service
+    systemctl stop opal_errd.service >/dev/null 2>&1
+    systemctl -q disable opal_errd.service >/dev/null 2>&1
     %{_libexecdir}/%{name}/ppc64_diag_setup --unregister >/dev/null
     %{_libexecdir}/%{name}/lp_diag_setup --unregister >/dev/null
     systemctl daemon-reload > /dev/null 2>&1
@@ -156,8 +150,8 @@ fi
 %triggerin -- librtas
 # trigger on librtas upgrades ------------------------------------------
 if [ "$2" = "2" ]; then
-    systemctl restart opal_errd.service >/dev/null
-    systemctl restart rtas_errd.service >/dev/null
+    systemctl restart opal_errd.service >/dev/null 2>&1
+    systemctl restart rtas_errd.service >/dev/null 2>&1
 fi
 
 %post rtas
@@ -177,6 +171,9 @@ if [ "$1" = "0" ]; then # last uninstall
 fi
 
 %changelog
+* Fri May 13 2022 Than Ngo <than@redhat.com> - 2.7.8-1
+- Resolves: #2051313, rebase to 2.7.8
+
 * Mon May 17 2021 Than Ngo <than@redhat.com> - 2.7.7-1
 - Resolves: #1779206, rebase to 2.7.7
 
